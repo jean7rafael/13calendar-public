@@ -21,7 +21,6 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -37,8 +36,10 @@ const PUBLIC_ICON_DIR = join(PROJECT_ROOT, 'public', 'icons');
 // deriva Clear e Tinted do modo Mono; os arquivos achatados servem para revisão.
 const APPEARANCES = {
   default: {
-    start: '#2437d8',
-    end: '#7b24d8',
+    // Valores aprovados no preenchimento Default do Calendário13.icon.
+    // A interface conserva sua paleta; somente os arquivos do ícone são gerados.
+    start: '#1329d3',
+    end: '#8a2cec',
     mark: '#ffffff',
     ruleOpacity: 0.42,
     foldLight: '#c4b5fd',
@@ -143,7 +144,9 @@ function writeText(target, contents) {
 }
 
 function renderPng(svgPath, outputPath, size) {
-  const renderDir = mkdtempSync(join(tmpdir(), '13calendar-icon-'));
+  // Temporários no destino permitem substituição atômica mesmo quando o
+  // projeto fica no SSD externo e o diretório padrão do Mac está em outro volume.
+  const renderDir = mkdtempSync(join(dirname(outputPath), '.13calendar-icon-'));
 
   try {
     execFileSync('/usr/bin/qlmanage', ['-t', '-s', String(size), '-o', renderDir, svgPath], {
@@ -206,13 +209,19 @@ function writeWebAssets() {
     renderPng(defaultSvg, join(WEB_DIR, `maskable-icon-${size}x${size}.png`), size);
   }
 
+  // O ícone da aba conserva o degradê anterior do site. Só o aplicativo
+  // instalado (Apple Touch e manifesto) recebe o novo fundo da folha 13.
+  const faviconSvg = join(WEB_DIR, 'favicon.svg');
+  writeText(
+    faviconSvg,
+    buildMasterSvg({ ...APPEARANCES.default, start: '#2437d8', end: '#7b24d8' }),
+  );
   for (const size of faviconSizes) {
-    renderPng(defaultSvg, join(WEB_DIR, `favicon-${size}x${size}.png`), size);
+    renderPng(faviconSvg, join(WEB_DIR, `favicon-${size}x${size}.png`), size);
   }
 
   // O favicon escuro beneficia navegadores que respeitam o atributo media.
   renderPng(darkSvg, join(WEB_DIR, 'favicon-dark-32x32.png'), 32);
-  copyFileSync(defaultSvg, join(WEB_DIR, 'favicon.svg'));
   copyFileSync(defaultSvg, join(WEB_DIR, 'maskable-icon.svg'));
 
   // A finalidade monochrome usa somente a silhueta dos elementos essenciais;

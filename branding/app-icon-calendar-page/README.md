@@ -9,6 +9,10 @@ O desenho mantém a proposta original: fundo violeta como a própria folha, duas
 presilhas superiores, linha de separação, número `13` dominante e uma pequena
 dobra no canto inferior direito. Não há máscara de cantos, sombra, brilho ou
 efeito de vidro gravado na arte.
+O degradê Default segue o `Calendário13.icon` aprovado na família: azul
+`#1329D3` no topo e violeta `#8A2CEC` na base. Essa atualização é exclusiva da
+arte instalada via Apple Touch ou manifesto. O favicon das abas, as cores,
+os controles e os símbolos dentro do site mantêm a aparência anterior.
 
 ## Aparências Apple
 
