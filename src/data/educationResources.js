@@ -143,6 +143,22 @@ export const educationNews = Object.freeze([
 ]);
 
 export const educationSites = Object.freeze([
+  // O projeto usa uma variante própria. É referência para consulta, não
+  // uma fonte de datas para os modos adaptado e correspondente deste app.
+  {
+    id: '13monthcalendar-com',
+    title: 'O Calendário de 13 Meses com Feriados',
+    titleLanguage: 'pt-BR',
+    publisher: '13monthcalendar.com',
+    url: 'https://13monthcalendar.com/?lang=pt',
+    iconPath: '/includes/graphics/favicon.png',
+    type: 'project',
+    languageKey: 'multiple',
+    summary: {
+      en: 'Compare holidays across countries and filter by type or tradition. Unlike ours, this calendar starts the year at the December solstice.',
+      pt: 'Compare feriados de vários países e filtre por tipo ou tradição. Diferentemente do nosso calendário, este começa o ano no solstício de dezembro.',
+    },
+  },
   {
     id: '13months-net',
     title: '13 Months — A Better Calendar',

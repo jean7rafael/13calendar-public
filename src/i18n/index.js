@@ -15,7 +15,7 @@ import { communityRegistrationMessages } from './communityRegistration';
 import { communityOperationsMessages } from './communityOperations';
 import { communityProfileManagementMessages } from './communityProfileManagement';
 import { communityFeedbackTranslations } from './communityFeedbackTranslations';
-import { privacyMessages } from './privacy';
+import { privacyMessages, policyLabels } from './privacy';
 import { educationMessages } from './education';
 import { productNavigationMessages } from './productNavigation';
 import { datePickerMessages } from './datePicker';
@@ -53,6 +53,8 @@ Object.entries(messages).forEach(([locale, catalog]) => {
     ...communityFeedbackTranslations[locale],
   };
   catalog.privacy = privacyMessages[locale];
+  catalog.terms = policyLabels[locale].terms;
+  catalog.notFound = policyLabels[locale].notFound;
   catalog.education = {
     ...educationMessages[locale],
     tools: {

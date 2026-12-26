@@ -110,7 +110,10 @@ defineProps({
 
 const { t, locale } = useI18n({ useScope: 'global' });
 const activeCollection = ref('news');
-const reviewedDate = computed(() => formatPublishedDate('2026-08-31'));
+// As duas listas têm revisões editoriais independentes.
+const reviewedDate = computed(() =>
+  formatPublishedDate(activeCollection.value === 'sites' ? '2026-12-22' : '2026-08-31'),
+);
 
 const collectionOptions = computed(() => [
   { label: t('education.resources.news'), value: 'news', icon: 'newspaper' },
@@ -147,7 +150,8 @@ function formatPublishedDate(isoDate) {
 }
 
 function sourceLogoUrl(item) {
-  return `${new URL(item.url).origin}/favicon.ico`;
+  // Alguns projetos só oferecem o ícone no caminho declarado pelo próprio site.
+  return new URL(item.url).origin + (item.iconPath || '/favicon.ico');
 }
 
 function handleLogoError(event, item) {

@@ -335,6 +335,7 @@ const isCommunityPage = computed(() => route.name === 'community');
 const isCommunityAdminPage = computed(() => route.name === 'community-admin');
 const isCommunityRemovalPage = computed(() => route.name === 'community-remove');
 const isPrivacyPage = computed(() => route.name === 'privacy');
+const isTermsPage = computed(() => route.name === 'terms');
 const isEducationPage = computed(() => route.name === 'education');
 const isToolsPage = computed(() => route.name === 'tools');
 const isMoonPage = computed(() => route.name === 'moon');
@@ -343,6 +344,7 @@ const publicFooterRoutes = new Set([
   'home',
   'community',
   'privacy',
+  'terms',
   'education',
   'tools',
   'moon',
@@ -404,6 +406,7 @@ const usesLanguageOnlyDrawer = computed(
     isCommunityAdminPage.value ||
     isCommunityRemovalPage.value ||
     isPrivacyPage.value ||
+    isTermsPage.value ||
     isEducationPage.value ||
     isToolsPage.value ||
     isMoonPage.value ||
@@ -415,6 +418,7 @@ const toolbarTitle = computed(() => {
   if (isCommunityRemovalPage.value) return t('community.removalTitle');
   if (isCommunityPage.value) return t('community.headerTitle');
   if (isPrivacyPage.value) return t('privacy.title');
+  if (isTermsPage.value) return t('terms.title');
   if (isEducationPage.value) return t('education.toolbarTitle');
   if (isToolsPage.value) return t('education.tools.toolbarTitle');
   if (isMoonPage.value) return t('productNavigation.moon');
@@ -485,6 +489,9 @@ watch(
    O HTML-base não mantém canonical nem descrições concorrentes.
    Assim cada página pública expõe exatamente uma versão localizada
    dessas informações e as páginas internas recebem noindex.
+   No Cloudflare Pages, o index.html de cada diretório é servido em
+   /rota/: a URL canônica precisa incluir a barra final para responder
+   diretamente com HTTP 200, sem contrariar o redirecionamento 308.
 =========================================================== */
 
 const publicMetadata = computed(() => {
@@ -506,6 +513,11 @@ const publicMetadata = computed(() => {
       title: t('privacy.browserTitle'),
       description: t('privacy.intro'),
       path: '/privacy',
+    },
+    terms: {
+      title: t('terms.browserTitle'),
+      description: t('terms.intro'),
+      path: '/terms',
     },
     education: {
       title: t('education.browserTitle'),
@@ -545,7 +557,7 @@ const publicMetadata = computed(() => {
 useMeta(() => {
   const metadata = publicMetadata.value;
   const canonical = metadata.path
-    ? `https://13calendar.pages.dev${metadata.path === '/' ? '/' : metadata.path}`
+    ? `https://13calendar.pages.dev${metadata.path === '/' ? '/' : `${metadata.path}/`}`
     : '';
   const meta = {
     description: { name: 'description', content: metadata.description },
@@ -555,6 +567,7 @@ useMeta(() => {
   if (metadata.noindex) {
     meta.robots = { name: 'robots', content: 'noindex, nofollow' };
   } else {
+    meta.robots = { name: 'robots', content: 'index, follow, max-image-preview:large' };
     meta.ogTitle = { property: 'og:title', content: metadata.title };
     meta.ogDescription = { property: 'og:description', content: metadata.description };
     meta.ogUrl = { property: 'og:url', content: canonical };

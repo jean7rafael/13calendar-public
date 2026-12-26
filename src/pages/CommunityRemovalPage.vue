@@ -70,7 +70,8 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { startVerification } from 'src/utils/communityTurnstile';
 import { useI18n } from 'vue-i18n';
 import { useMeta } from 'quasar';
 import { useRoute } from 'vue-router';
@@ -87,7 +88,7 @@ import {
 
 const route = useRoute();
 const { t } = useI18n({ useScope: 'global' });
-const deletionCode = ref(String(route.query.code || '').trim());
+const deletionCode = ref('');
 const confirmed = ref(false);
 const state = ref('idle');
 const message = ref('');
@@ -98,7 +99,7 @@ const turnstileToken = ref('');
 const turnstileSiteKey = String(import.meta.env.VITE_TURNSTILE_SITE_KEY || '').trim();
 const removalEndpoint = getCommunityApiUrl('registrations/remove');
 const { resetSuccessfulForm } = useSuccessfulFormReset();
-let turnstileWidgetId = null;
+let verification;
 
 const canSubmit = computed(
   () =>
@@ -115,64 +116,29 @@ useMeta(() => ({ title: t('community.removalBrowserTitle') }));
    PROTEÇÃO CONTRA AUTOMAÇÃO
 =========================================================== */
 
-function loadTurnstileScript() {
-  return new Promise((resolve, reject) => {
-    if (window.turnstile) return resolve();
-    const existingScript = document.querySelector('script[data-community-turnstile]');
-    if (existingScript) {
-      existingScript.addEventListener('load', resolve, { once: true });
-      existingScript.addEventListener('error', reject, { once: true });
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.async = true;
-    script.defer = true;
-    script.dataset.communityTurnstile = 'true';
-    script.addEventListener('load', resolve, { once: true });
-    script.addEventListener('error', reject, { once: true });
-    document.head.appendChild(script);
-  });
-}
-
-async function mountTurnstile() {
-  if (!turnstileSiteKey) return;
-  try {
-    await loadTurnstileScript();
-    await nextTick();
-    turnstileWidgetId = window.turnstile.render(turnstileContainer.value, {
-      sitekey: turnstileSiteKey,
-      action: 'community_deletion',
-      theme: 'auto',
-      size: 'flexible',
-      callback: (token) => {
-        turnstileToken.value = token;
-      },
-      'expired-callback': () => {
-        turnstileToken.value = '';
-      },
-      'error-callback': () => {
-        turnstileToken.value = '';
-      },
-    });
-  } catch {
-    state.value = 'error';
-    message.value = t('community.removalError');
-  }
-}
-
-onMounted(mountTurnstile);
-onBeforeUnmount(() => {
-  if (window.turnstile && turnstileWidgetId !== null) window.turnstile.remove(turnstileWidgetId);
+onMounted(async () => {
+  // O link privado só existe no navegador; o HTML público nunca contém o código.
+  deletionCode.value = String(route.query.code || '').trim();
+  verification = await startVerification(
+    turnstileContainer.value,
+    turnstileSiteKey,
+    'community_deletion',
+    turnstileToken,
+    () => {
+      state.value = 'error';
+      message.value = t('community.removalError');
+    },
+  );
 });
+
+onBeforeUnmount(() => verification?.disconnect());
 
 /* ===========================================================
    EXCLUSÃO SOMENTE DO CADASTRO VINCULADO AO CÓDIGO
 =========================================================== */
 
 async function removeRegistration() {
-  if (!canSubmit.value) return;
+  if (!canSubmit.value || state.value === 'sending') return;
   state.value = 'sending';
   message.value = '';
 
@@ -218,14 +184,20 @@ async function removeRegistration() {
         ? t('community.removalInvalid')
         : t('community.removalError');
   } finally {
-    if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
-    turnstileToken.value = '';
+    verification?.reset();
   }
 }
 
 </script>
 
 <style scoped>
+/* A largura mínima do iframe não deve definir o tamanho da grade. */
+.community-removal-page,
+.community-removal-form,
+.community-removal-verification {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
 .community-removal-page {
   min-height: calc(100vh - 58px);
   display: grid;
@@ -236,6 +208,8 @@ async function removeRegistration() {
 
 .community-removal-card {
   width: min(100%, 680px);
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: clamp(28px, 6vw, 52px);
   background: var(--app-surface);
   border: 1px solid var(--app-border);
@@ -297,8 +271,7 @@ async function removeRegistration() {
   justify-self: center;
 }
 .community-removal-turnstile {
-  width: 300px;
-  max-width: 100%;
+  width: min(100%, 300px);
   min-height: 65px;
 }
 .community-removal-submit {

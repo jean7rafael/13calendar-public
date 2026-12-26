@@ -423,7 +423,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMeta } from 'quasar';
 import { useRouter } from 'vue-router';
@@ -435,7 +435,7 @@ import { getCommunityApiUrl } from 'src/services/communityApi';
 =========================================================== */
 
 const SESSION_KEY = '13calendar-community-admin-token';
-const adminToken = ref(readSessionToken());
+const adminToken = ref('');
 const registrations = ref([]);
 const isAuthorized = ref(false);
 const isLoading = ref(false);
@@ -483,7 +483,11 @@ const telegramStatusText = computed(() => {
 });
 
 useMeta(() => ({ title: t('community.adminTitle') }));
-if (adminToken.value) loadRegistrations();
+// A sessão só pertence ao navegador. O HTML estático contém o acesso vazio.
+onMounted(() => {
+  adminToken.value = readSessionToken();
+  if (adminToken.value) loadRegistrations();
+});
 
 /* ===========================================================
    LEITURA DA FILA E DOS PERFIS PUBLICADOS

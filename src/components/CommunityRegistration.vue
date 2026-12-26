@@ -53,6 +53,9 @@
       <q-checkbox v-model="consent" class="community-registration__consent">
         {{ t('community.consent') }}
       </q-checkbox>
+      <router-link class="community-registration__terms" to="/terms/" target="_blank" rel="noopener">
+        {{ t('terms.title') }}
+      </router-link>
 
       <!-- O widget só é montado quando a chave pública estiver
            configurada. A chave secreta nunca pertence ao navegador. -->
@@ -109,7 +112,8 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { startVerification } from 'src/utils/communityTurnstile';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useSuccessfulFormReset } from 'src/composables/useSuccessfulFormReset';
@@ -144,7 +148,7 @@ const socialNetworkOptions = computed(() => [
 /* ===========================================================
    ENDEREÇO SEGURO E PROTEÇÃO CONTRA AUTOMAÇÃO
 
-   O GitHub Pages contém apenas o formulário. O armazenamento,
+   O site estático contém apenas o formulário. O armazenamento,
    a validação e a moderação pertencem ao Worker da Cloudflare.
 =========================================================== */
 
@@ -155,7 +159,7 @@ const turnstileSiteKey = String(import.meta.env.VITE_TURNSTILE_SITE_KEY || '').t
 const turnstileAction = 'community_registration';
 const turnstileContainer = ref(null);
 const turnstileToken = ref('');
-let turnstileWidgetId = null;
+let verification;
 
 const canSubmit = computed(
   () =>
@@ -167,84 +171,35 @@ const canSubmit = computed(
     Boolean(turnstileToken.value),
 );
 
-function loadTurnstileScript() {
-  return new Promise((resolve, reject) => {
-    if (window.turnstile) {
-      resolve();
-      return;
-    }
-
-    const existingScript = document.querySelector('script[data-community-turnstile]');
-
-    if (existingScript) {
-      existingScript.addEventListener('load', resolve, { once: true });
-      existingScript.addEventListener('error', reject, { once: true });
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.async = true;
-    script.defer = true;
-    script.dataset.communityTurnstile = 'true';
-    script.addEventListener('load', resolve, { once: true });
-    script.addEventListener('error', reject, { once: true });
-    document.head.appendChild(script);
-  });
-}
-
-async function mountTurnstile() {
-  if (!turnstileSiteKey) {
-    return;
-  }
-
-  try {
-    await loadTurnstileScript();
-    await nextTick();
-
-    turnstileWidgetId = window.turnstile.render(turnstileContainer.value, {
-      sitekey: turnstileSiteKey,
-      action: turnstileAction,
-      theme: 'auto',
-      size: 'flexible',
-      callback: (token) => {
-        turnstileToken.value = token;
-      },
-      'expired-callback': () => {
-        turnstileToken.value = '';
-      },
-      'error-callback': () => {
-        turnstileToken.value = '';
-      },
-    });
-  } catch {
-    submissionState.value = 'error';
-    submissionMessage.value = t('community.submitError');
-  }
-}
-
-onMounted(mountTurnstile);
-
-onBeforeUnmount(() => {
-  if (window.turnstile && turnstileWidgetId !== null) {
-    window.turnstile.remove(turnstileWidgetId);
-  }
+onMounted(async () => {
+  verification = await startVerification(
+    turnstileContainer.value,
+    turnstileSiteKey,
+    turnstileAction,
+    turnstileToken,
+    () => {
+      submissionState.value = 'error';
+      submissionMessage.value = t('community.submitError');
+    },
+  );
 });
+
+onBeforeUnmount(() => verification?.disconnect());
 
 /* ===========================================================
    ENVIO PARA MODERAÇÃO
 =========================================================== */
 
 async function submitRegistration() {
-  submissionMessage.value = '';
-  deletionLink.value = '';
-
   if (!registrationEndpoint) {
     submissionState.value = 'setup';
     submissionMessage.value = t('community.submitSetup');
     return;
   }
 
+  if (!canSubmit.value || submissionState.value === 'sending') return;
+  submissionMessage.value = '';
+  deletionLink.value = '';
   submissionState.value = 'sending';
 
   try {
@@ -293,7 +248,7 @@ async function submitRegistration() {
     submissionState.value = 'error';
     submissionMessage.value = t('community.submitError');
   } finally {
-    resetTurnstile();
+    verification?.reset();
   }
 }
 
@@ -304,16 +259,6 @@ async function copyDeletionLink() {
   } catch {
     submissionMessage.value = t('community.copyError');
   }
-}
-
-/* Cada token é válido para um único envio. O widget é renovado
-   tanto após sucesso quanto após erro para permitir uma nova tentativa. */
-function resetTurnstile() {
-  if (window.turnstile && turnstileWidgetId !== null) {
-    window.turnstile.reset(turnstileWidgetId);
-  }
-
-  turnstileToken.value = '';
 }
 
 function readPreferredHolidayCountry() {
@@ -383,9 +328,17 @@ function readPreferredHolidayCountry() {
 }
 
 .community-registration__consent {
-  margin: 2px 0 18px;
+  margin: 2px 0 6px;
   color: var(--app-text-muted);
   font-size: 13px;
+}
+
+.community-registration__terms {
+  display: block;
+  width: fit-content;
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: var(--app-accent-purple-text);
 }
 
 .community-turnstile {

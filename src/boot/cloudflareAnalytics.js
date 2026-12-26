@@ -11,11 +11,12 @@ export default defineBoot(() => {
   const token = String(import.meta.env.VITE_CLOUDFLARE_WEB_ANALYTICS_TOKEN || '').trim();
   const currentPath = window.location.pathname.replace(/\/+$/, '');
 
-  /* O widget incorporável declara ausência de rastreamento próprio.
-     A página principal continua contabilizando acessos normalmente. */
+  /* Não inicializar a coleta no widget nem em entradas privadas. O link
+     para retirar um perfil pode conter o código individual na consulta. */
   if (
     !token ||
     currentPath.endsWith('/widget') ||
+    /\/community-(admin|remove)$/.test(currentPath) ||
     document.querySelector('script[data-cf-beacon]')
   ) {
     return;

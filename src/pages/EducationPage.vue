@@ -310,7 +310,7 @@ import { isGregorianLeapYear } from '../../shared/internationalFixedCalendar.js'
 
 const { t, tm, locale } = useI18n({ useScope: 'global' });
 const { months13Long, weekDaysShort, weekDaysComparison } = useCalendarTranslations();
-const canonicalUrl = 'https://13calendar.pages.dev/learn';
+const canonicalUrl = 'https://13calendar.pages.dev/learn/';
 
 const buildTime = new Date(__APP_BUILD_TIMESTAMP__);
 const currentTime = ref(buildTime);

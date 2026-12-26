@@ -2,6 +2,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseEnv } from 'node:util';
 import { gzipSync } from 'node:zlib';
+import { sitePolicies } from '../src/i18n/sitePolicies.js';
 
 /* ===========================================================
    LIMITES DO PACOTE PÚBLICO
@@ -97,11 +98,24 @@ function formatBytes(value) {
   return `${(value / 1024).toFixed(1)} KiB`;
 }
 
+/* Os parágrafos novos em doze idiomas medem 17.856 bytes em JSON e
+   8.059 bytes em gzip. Só a página de leitura carregada sob demanda
+   ganha esse orçamento. Se forem movidos para a entrada, a auditoria
+   deve falhar em vez de aumentar o limite do calendário ou do widget. */
+const policyChunk = measurements.find(({ source }) =>
+  source.includes(sitePolicies['en-US'].terms[0].text) &&
+  source.includes(sitePolicies['en-US'].privacy.text),
+);
+const home = await readFile(resolve('dist/ssg/index.html'), 'utf8');
+const maxRaw = limits.totalRaw + Math.min(policyChunk?.raw ?? 0, 18_000);
+const maxGzip = limits.totalGzip + Math.min(policyChunk?.gzip ?? 0, 8_100);
 const failures = [
-  totals.raw > limits.totalRaw &&
-    `total bruto ${formatBytes(totals.raw)} > ${formatBytes(limits.totalRaw)}`,
-  totals.gzip > limits.totalGzip &&
-    `total gzip ${formatBytes(totals.gzip)} > ${formatBytes(limits.totalGzip)}`,
+  (!policyChunk || home.includes(policyChunk.name)) &&
+    'Os textos de uso devem ficar no módulo assíncrono de privacidade.',
+  totals.raw > maxRaw &&
+    `total bruto ${formatBytes(totals.raw)} > ${formatBytes(maxRaw)}`,
+  totals.gzip > maxGzip &&
+    `total gzip ${formatBytes(totals.gzip)} > ${formatBytes(maxGzip)}`,
   largestRaw.raw > limits.largestRaw &&
     `${largestRaw.name} bruto ${formatBytes(largestRaw.raw)} > ${formatBytes(limits.largestRaw)}`,
   largestGzip.gzip > limits.largestGzip &&

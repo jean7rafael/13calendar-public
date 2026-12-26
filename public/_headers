@@ -4,6 +4,20 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(self)
   X-Frame-Options: SAMEORIGIN
 
+# As operações privadas não entram na busca nem enviam o endereço
+# de retorno (que pode incluir um código) para recursos externos.
+/community-admin*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+
+/community-remove*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+
 # Somente o widget pode ser incorporado por outros sites. Ele não usa
 # geolocalização e permanece fora dos resultados de busca.
 /widget*

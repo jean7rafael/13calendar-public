@@ -84,7 +84,7 @@ import ToolsShareCard from 'src/components/ToolsShareCard.vue';
 import ToolsWidgetConfigurator from 'src/components/ToolsWidgetConfigurator.vue';
 
 const { t } = useI18n({ useScope: 'global' });
-const canonicalUrl = 'https://13calendar.pages.dev/tools';
+const canonicalUrl = 'https://13calendar.pages.dev/tools/';
 
 const toolMap = computed(() => [
   { href: '#share-date', icon: 'share', label: t('education.tools.share.title') },

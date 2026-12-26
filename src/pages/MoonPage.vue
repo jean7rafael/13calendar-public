@@ -29,7 +29,7 @@ import CalendarContextSection from 'src/components/CalendarContextSection.vue';
 import EducationMoonSection from 'src/components/EducationMoonSection.vue';
 
 const { t } = useI18n({ useScope: 'global' });
-const canonicalUrl = 'https://13calendar.pages.dev/moon';
+const canonicalUrl = 'https://13calendar.pages.dev/moon/';
 const methodologyTopics = computed(() => [
   {
     title: t('education.sources.nasa'),

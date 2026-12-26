@@ -18,6 +18,8 @@ import { educationYearMapTranslations } from '../src/i18n/educationYearMapTransl
 import { educationHolidayTranslations } from '../src/i18n/educationHolidayTranslations.js';
 import { productNavigationMessages } from '../src/i18n/productNavigation.js';
 import { plannerExtensionMessages } from '../src/i18n/plannerTranslations.js';
+import { privacyMessages, policyLabels } from '../src/i18n/privacy.js';
+import { sitePolicies } from '../src/i18n/sitePolicies.js';
 
 /* ===========================================================
    AUDITORIA DA EXPERIÊNCIA EDUCACIONAL NATIVA
@@ -196,7 +198,7 @@ assert.match(pageSource, /<EducationHistorySection\s*\/>/);
 assert.match(pageSource, /<EducationSabbathSection\s*\/>/);
 assert.match(pageSource, /<EducationImplementationSection\s*\/>/);
 assert.doesNotMatch(pageSource, /<EducationResourcesSection\s*\/>/);
-assert.match(pageSource, /canonicalUrl = 'https:\/\/13calendar\.pages\.dev\/learn'/);
+assert.match(pageSource, /canonicalUrl = 'https:\/\/13calendar\.pages\.dev\/learn\/'/);
 assert.match(pageSource, /application\/ld\+json/);
 assert.match(pageSource, /education\.hero\.yourCalendar/);
 assert.match(pageSource, /education\.hero\.daysThisMonth/);
@@ -366,11 +368,37 @@ assert.equal(
   'A página incorporada não deve voltar ao build principal.',
 );
 assert.doesNotMatch(sitemapSource, /reference-site/);
-assert.match(sitemapSource, /<loc>https:\/\/13calendar\.pages\.dev\/learn<\/loc>/);
-assert.match(sitemapSource, /<loc>https:\/\/13calendar\.pages\.dev\/tools<\/loc>/);
-assert.match(sitemapSource, /<loc>https:\/\/13calendar\.pages\.dev\/moon<\/loc>/);
-assert.match(sitemapSource, /<loc>https:\/\/13calendar\.pages\.dev\/news<\/loc>/);
-assert.doesNotMatch(sitemapSource, /\/widget<\/loc>/);
+assert.match(sitemapSource, /<loc>https:\/\/13calendar\.pages\.dev\/learn\/<\/loc>/);
+assert.match(sitemapSource, /<loc>https:\/\/13calendar\.pages\.dev\/tools\/<\/loc>/);
+assert.match(sitemapSource, /<loc>https:\/\/13calendar\.pages\.dev\/moon\/<\/loc>/);
+assert.match(sitemapSource, /<loc>https:\/\/13calendar\.pages\.dev\/news\/<\/loc>/);
+// Cada idioma tem as mesmas regras de participação e de privacidade.
+// A tela de erro não deve depender de um texto fixo em inglês.
+for (const locale of expectedLocales) {
+  const { notFound } = policyLabels[locale];
+  const content = sitePolicies[locale];
+  const terms = { ...policyLabels[locale].terms, sections: content.terms, contactText: content.contactText };
+  const privacy = privacyMessages[locale];
+  assert.equal(terms.sections.length, 3, locale);
+  assert.equal(privacy.sections.length, 6, locale);
+  assert.equal(privacy.sections.filter((section) => section.id === 'profile-rights').length, 1, locale);
+  assert.ok(content.privacy.title?.trim() && content.privacy.text?.trim(), locale);
+  for (const page of [terms, privacy]) {
+    const fields = [page.title, page.browserTitle, page.intro, page.updated, page.contactText,
+      ...page.sections.flatMap(({ title, text }) => [title, text])];
+    assert.ok(fields.every((field) => field?.trim()), locale);
+  }
+  assert.ok(notFound.title?.trim(), locale);
+}
+assert.match(routesSource, /path: 'terms'[\s\S]*name: 'terms'/);
+assert.match(sitemapSource, /<loc>https:\/\/13calendar\.pages\.dev\/terms\/<\/loc>/);
+assert.doesNotMatch(sitemapSource, /\/(?:widget|community-admin|community-remove|404)\/?<\/loc>/);
+assert.match(quasarSource, /error404HtmlFilename: '404\.html'/);
+assert.doesNotMatch(indexSource, /<meta name="robots"/);
+assert.match(await read('../src/pages/ErrorNotFound.vue'), /t\('notFound\.title'\)/);
+for (const form of ['CommunityRegistration', 'EducationAttributionDialog']) {
+  assert.match(await read('../src/components/' + form + '.vue'), /to="\/terms\/" target="_blank" rel="noopener"/);
+}
 assert.match(redirectsSource, /^\/reference-site\/\* \/learn 302$/m);
 
 /* O arquivo histórico de proveniência não pode voltar a ser publicado nem
@@ -398,7 +426,7 @@ for (const componentName of [
   assert.match(toolsPageSource, new RegExp(`<${componentName}\\s*\\/>`));
 }
 
-assert.match(toolsPageSource, /canonicalUrl = 'https:\/\/13calendar\.pages\.dev\/tools'/);
+assert.match(toolsPageSource, /canonicalUrl = 'https:\/\/13calendar\.pages\.dev\/tools\/'/);
 assert.match(toolsPageSource, /'@type': 'WebApplication'/);
 assert.match(calendarToolsSource, /shared\/internationalFixedCalendar\.js/);
 assert.match(calendarToolsSource, /gregorianPartsToInternationalFixed/);
@@ -465,6 +493,16 @@ assert.match(widgetConfiguratorSource, /createAbsoluteRouteUrl\('\/widget'/);
 assert.match(widgetPageSource, /name: 'robots', content: 'noindex, follow'/);
 assert.match(widgetPageSource, /buildDateComparisonPresentation/);
 assert.match(headersSource, /^\/widget\*/m);
+// A entrada com código não deve ir para o cache offline ou iniciar
+// estatísticas. As duas rotas continuam sendo servidas sem indexação.
+for (const route of ['community-admin', 'community-remove']) {
+  const block = headersSource.split('/' + route + '*')[1]?.split('\n\n')[0] ?? '';
+  assert.match(block, /X-Robots-Tag: noindex, nofollow/);
+  assert.match(block, /Referrer-Policy: no-referrer/);
+  assert.match(block, /Cache-Control: no-store/);
+}
+assert.ok(analyticsSource.includes('community-(admin|remove)'));
+assert.ok(serviceWorkerSource.includes('community-(admin|remove)'));
 assert.match(headersSource, /! X-Frame-Options/);
 assert.match(headersSource, /Content-Security-Policy: frame-ancestors \*/);
 assert.match(headersSource, /X-Robots-Tag: noindex/);

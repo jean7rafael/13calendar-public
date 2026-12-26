@@ -3,9 +3,12 @@
     <article class="privacy-card">
       <header class="privacy-heading">
         <p>{{ t('privacy.eyebrow') }}</p>
-        <h1>{{ t('privacy.title') }}</h1>
-        <small>{{ t('privacy.updated') }}</small>
-        <span>{{ t('privacy.intro') }}</span>
+        <h1>{{ t(pageKey + '.title') }}</h1>
+        <small>{{ t(pageKey + '.updated') }}</small>
+        <span>{{ t(pageKey + '.intro') }}</span>
+        <router-link :to="isTerms ? '/privacy/' : '/terms/'">
+          {{ t(isTerms ? 'privacy.footerLink' : 'terms.title') }}
+        </router-link>
       </header>
 
       <section v-for="section in sections" :key="section.title" class="privacy-section">
@@ -16,7 +19,7 @@
       <section class="privacy-contact">
         <h2>{{ t('privacy.contactTitle') }}</h2>
         <p>
-          {{ t('privacy.contactText') }}
+          {{ isTerms ? content.contactText : t('privacy.contactText') }}
           <a href="mailto:jean7rafael@icloud.com">jean7rafael@icloud.com</a>.
         </p>
       </section>
@@ -30,7 +33,6 @@
         :label="t('privacy.back')"
       />
     </article>
-
   </q-page>
 </template>
 
@@ -38,26 +40,41 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMeta } from 'quasar';
+import { useRoute } from 'vue-router';
+import { sitePolicies } from 'src/i18n/sitePolicies';
 
 /* ===========================================================
-   AVISO PÚBLICO E LOCALIZADO
+   AVISO E TERMOS PÚBLICOS
+
+   As duas rotas compartilham o componente. A navegação entre elas
+   precisa trocar tanto o conteúdo quanto os metadados sem recarregar.
 =========================================================== */
 
-const { t, tm } = useI18n({ useScope: 'global' });
-const sections = computed(() => tm('privacy.sections'));
-const canonicalUrl = 'https://13calendar.pages.dev/privacy';
+const { t, tm, locale } = useI18n({ useScope: 'global' });
+const route = useRoute();
+const isTerms = computed(() => route.name === 'terms');
+const pageKey = computed(() => (isTerms.value ? 'terms' : 'privacy'));
+const content = computed(() => sitePolicies[locale.value] ?? sitePolicies['en-US']);
+const sections = computed(() => {
+  const privacy = tm('privacy.sections');
+  // O direito de retirar o perfil e o link privado têm a mesma regra nas duas páginas.
+  return isTerms.value
+    ? [...content.value.terms, ...privacy.filter((section) => section.id === 'profile-rights')]
+    : [...privacy, content.value.privacy];
+});
+const browserTitle = computed(() => t(pageKey.value + '.browserTitle'));
 
 useMeta(() => ({
-  title: t('privacy.browserTitle'),
+  title: browserTitle.value,
   script: {
     structuredData: {
       type: 'application/ld+json',
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'WebPage',
-        name: t('privacy.browserTitle'),
-        description: t('privacy.intro'),
-        url: canonicalUrl,
+        name: browserTitle.value,
+        description: t(pageKey.value + '.intro'),
+        url: 'https://13calendar.pages.dev/' + pageKey.value + '/',
         isAccessibleForFree: true,
       }),
     },
@@ -74,6 +91,7 @@ useMeta(() => ({
 }
 
 .privacy-card {
+  overflow-wrap: anywhere;
   padding: clamp(24px, 5vw, 52px);
   background: var(--app-surface);
   border: 1px solid var(--app-border);
@@ -89,5 +107,6 @@ useMeta(() => ({
 .privacy-section, .privacy-contact { padding: 24px 0; border-top: 1px solid var(--app-border); }
 .privacy-section h2, .privacy-contact h2 { margin: 0 0 10px; font-size: 18px; }
 .privacy-section p, .privacy-contact p { max-width: 820px; margin: 0; color: var(--app-text-muted); line-height: 1.7; }
-.privacy-contact a { color: #8b5cf6; }
+.privacy-heading a { display: inline-block; margin-top: 12px; }
+.privacy-card a { color: var(--app-accent-purple-text); }
 </style>

@@ -73,6 +73,10 @@
           />
         </div>
 
+        <!-- Consultar as regras sem fechar o diálogo nem perder a resposta. -->
+        <router-link class="education-attribution-dialog__terms" to="/terms/" target="_blank" rel="noopener">
+          {{ t('terms.title') }}
+        </router-link>
         <p v-if="error" class="education-attribution-dialog__error" aria-live="polite">
           {{ error }}
         </p>
@@ -292,6 +296,11 @@ function confirm() {
   color: var(--app-text-muted);
   font-size: 11px;
   line-height: 1.5;
+}
+
+.education-attribution-dialog__terms {
+  font-size: 13px;
+  color: var(--app-accent-purple-text);
 }
 
 .education-attribution-dialog__error {

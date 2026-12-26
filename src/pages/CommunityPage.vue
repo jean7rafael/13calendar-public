@@ -375,7 +375,7 @@ let activityScrollFrame = 0;
 
 const { t, locale } = useI18n({ useScope: 'global' });
 const preferredHolidayCountry = readPreferredHolidayCountry();
-const canonicalUrl = 'https://13calendar.pages.dev/community';
+const canonicalUrl = 'https://13calendar.pages.dev/community/';
 
 useMeta(() => ({
   title: t('community.browserTitle'),

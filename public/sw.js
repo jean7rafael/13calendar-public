@@ -53,6 +53,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
+    // Uma chave de cache inclui a consulta inteira, inclusive o possível
+    // código de remoção. Só a navegação pública deve usar o HTML offline.
+    if (/^\/community-(admin|remove)\/?$/.test(url.pathname)) return;
     event.respondWith(networkFirst(request, new URL('./', self.registration.scope).toString()));
     return;
   }

@@ -8,6 +8,8 @@
 
 export const localizedResourceSummaries = {
   'es-ES': {
+    '13monthcalendar-com':
+      'Compara los días festivos de varios países y filtra por tipo o tradición. A diferencia de nuestro calendario, este comienza el año en el solsticio de diciembre.',
     'washington-post-sabbath':
       'Historia detallada de la propuesta en la Sociedad de Naciones y de la campaña religiosa conocida como la Batalla por el Sabbat.',
     'bloomberg-calendar-life':
@@ -42,6 +44,8 @@ export const localizedResourceSummaries = {
       'Proyecto independiente multilingüe que propone 13 meses de 28 días y un Día Cero en el solsticio de diciembre, vinculado a un programa social y económico más amplio. Su convención difiere de la nuestra.',
   },
   'fr-FR': {
+    '13monthcalendar-com':
+      'Comparez les fêtes de plusieurs pays et filtrez-les par type ou par tradition. Contrairement à notre calendrier, celui-ci fait débuter l’année au solstice de décembre.',
     'washington-post-sabbath':
       'Histoire détaillée de la proposition à la Société des Nations et de la campagne religieuse appelée « bataille du sabbat ».',
     'bloomberg-calendar-life':
@@ -76,6 +80,8 @@ export const localizedResourceSummaries = {
       'Projet indépendant multilingue proposant 13 mois de 28 jours et un Jour Zéro au solstice de décembre, lié à un programme social et économique plus large. Sa convention diffère de la nôtre.',
   },
   'de-DE': {
+    '13monthcalendar-com':
+      'Feiertage mehrerer Länder vergleichen und nach Art oder Tradition filtern. Anders als in unserem Kalender beginnt das Jahr hier mit der Sonnenwende im Dezember.',
     'washington-post-sabbath':
       'Ausführliche Geschichte des Völkerbundvorschlags und der religiösen Kampagne, die als „Battle for the Sabbath“ bekannt wurde.',
     'bloomberg-calendar-life':
@@ -110,6 +116,8 @@ export const localizedResourceSummaries = {
       'Unabhängiges mehrsprachiges Projekt mit 13 Monaten zu 28 Tagen und einem Nulltag zur Dezember-Sonnenwende, verbunden mit einem größeren sozialen und wirtschaftlichen Programm. Seine Regel weicht von unserer ab.',
   },
   'it-IT': {
+    '13monthcalendar-com':
+      'Confronta le festività di più paesi e filtrale per tipo o tradizione. A differenza del nostro calendario, qui l’anno inizia con il solstizio di dicembre.',
     'washington-post-sabbath':
       'Storia dettagliata della proposta alla Società delle Nazioni e della campagna religiosa nota come Battaglia per il sabato.',
     'bloomberg-calendar-life':
@@ -144,6 +152,8 @@ export const localizedResourceSummaries = {
       'Progetto indipendente multilingue che propone 13 mesi di 28 giorni e un Giorno Zero al solstizio di dicembre, collegato a un programma sociale ed economico più ampio. La sua convenzione differisce dalla nostra.',
   },
   'ru-RU': {
+    '13monthcalendar-com':
+      'Сравнивайте праздники разных стран и отбирайте их по типу или традиции. В отличие от нашего календаря, здесь год начинается в день декабрьского солнцестояния.',
     'washington-post-sabbath':
       'Подробная история предложения в Лиге Наций и религиозной кампании, известной как «Битва за субботу».',
     'bloomberg-calendar-life':
@@ -178,6 +188,8 @@ export const localizedResourceSummaries = {
       'Независимый многоязычный проект с 13 месяцами по 28 дней и Нулевым днём в декабрьское солнцестояние, связанный с более широкой социальной и экономической программой. Его правило отличается от нашего.',
   },
   'zh-CN': {
+    '13monthcalendar-com':
+      '可比较多个国家的节日，按类型或传统筛选。与我们的日历不同，这套日历以北半球的冬至（南半球的夏至）为一年之始。',
     'washington-post-sabbath': '详细介绍国际联盟提案，以及被称为“安息日之争”的宗教运动。',
     'bloomberg-calendar-life': '简要回顾科茨沃思、乔治·伊士曼、商业支持以及国际历法改革的衰落。',
     'bbc-new-calendar': '广泛介绍永久历法方案，以及改变全球惯例为何如此困难。',
@@ -202,6 +214,8 @@ export const localizedResourceSummaries = {
       '一个多语言独立项目，提出十三个二十八天月份，并在十二月冬至设置“零日”，同时连接更广泛的社会与经济计划。其规则与本项目不同。',
   },
   'ja-JP': {
+    '13monthcalendar-com':
+      '複数の国の祝祭日を比較し、種類や伝統で絞り込めます。当サイトの暦とは異なり、北半球の冬至（南半球の夏至）から新しい年が始まります。',
     'washington-post-sabbath':
       '国際連盟への提案と、「安息日をめぐる戦い」と呼ばれた宗教運動を詳しくたどる記事です。',
     'bloomberg-calendar-life':
@@ -235,6 +249,8 @@ export const localizedResourceSummaries = {
       '28日ずつの13か月と12月の至点に置く「ゼロの日」を提案し、より広い社会・経済プログラムと結び付ける多言語の独立プロジェクトです。規則は本プロジェクトと異なります。',
   },
   'ar-SA': {
+    '13monthcalendar-com':
+      'قارن العطلات في بلدان مختلفة وصفِّها حسب النوع أو التقليد. بخلاف تقويمنا، تبدأ السنة في هذا التقويم عند انقلاب الشمس في ديسمبر.',
     'washington-post-sabbath':
       'تاريخ مفصل لاقتراح عصبة الأمم والحملة الدينية المعروفة باسم «معركة السبت».',
     'bloomberg-calendar-life':
@@ -267,6 +283,8 @@ export const localizedResourceSummaries = {
       'مشروع مستقل متعدد اللغات يقترح 13 شهرًا من 28 يومًا ويوم الصفر عند انقلاب ديسمبر، مرتبطًا ببرنامج اجتماعي واقتصادي أوسع. وتختلف قاعدته عن قاعدتنا.',
   },
   'hi-IN': {
+    '13monthcalendar-com':
+      'कई देशों के त्योहारों और छुट्टियों की तुलना करें और उन्हें प्रकार या परंपरा के अनुसार छाँटें। हमारे कैलेंडर से अलग, यहाँ साल दिसंबर के अयनांत से शुरू होता है।',
     'washington-post-sabbath':
       'राष्ट्र संघ के प्रस्ताव और “बैटल फॉर द सब्बाथ” नामक धार्मिक अभियान का विस्तृत इतिहास।',
     'bloomberg-calendar-life':
@@ -301,6 +319,8 @@ export const localizedResourceSummaries = {
       '28 दिनों के 13 महीनों और दिसंबर संक्रांति पर शून्य दिवस का प्रस्ताव रखने वाला बहुभाषी स्वतंत्र प्रोजेक्ट, जो व्यापक सामाजिक और आर्थिक कार्यक्रम से जुड़ा है। इसकी परंपरा हमारी परंपरा से अलग है।',
   },
   'ko-KR': {
+    '13monthcalendar-com':
+      '여러 나라의 기념일과 공휴일을 비교하고 유형이나 전통에 따라 필터링할 수 있습니다. 우리 달력과 달리 이 달력은 북반구의 동지(남반구의 하지)에 새해가 시작됩니다.',
     'washington-post-sabbath':
       '국제연맹 제안과 ‘안식일을 위한 싸움’으로 알려진 종교 운동의 역사를 자세히 다룹니다.',
     'bloomberg-calendar-life':

@@ -85,13 +85,12 @@ export default defineConfig((ctx) => ({
   /* =========================================================
      GERAÇÃO ESTÁTICA E HIDRATAÇÃO
 
-     O host entrega as sete páginas indexáveis já renderizadas. O
-     404 é desabilitado para que o fallback history do Cloudflare
-     Pages continue atendendo widget e rotas privadas no cliente.
+     No Pages, 404.html encerra a substituição de URLs inexistentes
+     pela página inicial. O SSG gera também as entradas não indexáveis.
   ========================================================= */
 
   ssg: {
-    error404HtmlFilename: false,
+    error404HtmlFilename: '404.html',
   },
 
   /* =========================================================
@@ -99,7 +98,8 @@ export default defineConfig((ctx) => ({
   ========================================================= */
 
   devServer: {
-    open: false,
+    // O lançador local pede abertura só quando o Quasar estiver pronto.
+    open: process.env.CALENDARIO_ABRIR_DEV === '1',
   },
 
   /* =========================================================

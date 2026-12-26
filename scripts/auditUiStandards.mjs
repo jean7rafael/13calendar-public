@@ -434,8 +434,17 @@ for (const [surfaceName, source, requiredFragment] of [
   }
 }
 
+// A escolha do tamanho é única para os dois formulários. A auditoria
+// comunitária também simula redimensionamentos, expiração e descarte.
+const registrationForm = fs.readFileSync(
+  path.join(sourceDirectory, 'components', 'CommunityRegistration.vue'),
+  'utf8',
+);
 if (
-  !removalPage.includes("size: 'flexible'") ||
+  ![registrationForm, removalPage].every(
+    (form) => form.includes('await startVerification(') && form.includes('verification?.disconnect()'),
+  ) ||
+  !removalPage.includes('community-removal-verification') ||
   removalPage.indexOf('community-removal-verification') >
     removalPage.indexOf('community-removal-actions app-action-group')
 ) {

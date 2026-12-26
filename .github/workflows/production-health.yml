@@ -25,18 +25,40 @@ jobs:
           set -euo pipefail
           curl --fail --silent --show-error --location --retry 3 \
             https://13calendar.pages.dev/ --output main.html
-          for site_route in learn tools moon news community privacy; do
-            curl --fail --silent --show-error --location --retry 3 \
-              "https://13calendar.pages.dev/$site_route" --output "$site_route.html"
+          # O Pages serve diretórios index.html em /rota/. A URL declarada
+          # como canônica deve responder 200 diretamente, sem redirecionar.
+          for site_route in learn tools moon news community privacy terms; do
+            status="$(curl --fail --silent --show-error --retry 3 \
+              --output "$site_route.html" --write-out '%{http_code}' \
+              "https://13calendar.pages.dev/$site_route/")"
+            test "$status" = '200'
             grep -Eq '<div id=("q-app"|q-app)>' "$site_route.html"
             grep -Eq '<h1[ >]' "$site_route.html"
-            grep -q "<link rel=\"canonical\" href=\"https://13calendar.pages.dev/$site_route\"" "$site_route.html"
+            grep -Fq "<link rel=\"canonical\" href=\"https://13calendar.pages.dev/$site_route/\"" "$site_route.html"
+            grep -Fq "property=\"og:url\" content=\"https://13calendar.pages.dev/$site_route/\"" "$site_route.html"
           done
           curl --fail --silent --show-error --location --retry 3 \
-            https://13calendar.pages.dev/widget --output widget.html
+            https://13calendar.pages.dev/widget/ --output widget.html
           grep -Eq '<div id=("q-app"|q-app)>' widget.html
           grep -q 'widget-page' widget.html
           grep -q '<meta name="robots" content="noindex, follow"' widget.html
+          # As telas privadas devem abrir diretamente, sem autenticação ou
+          # envio nesta verificação. O caminho fictício não pode devolver a home.
+          for private_route in community-admin community-remove; do
+            status="$(curl --silent --show-error --retry 3 \
+              --output "$private_route.html" --write-out '%{http_code}' \
+              "https://13calendar.pages.dev/$private_route/")"
+            test "$status" = '200'
+            grep -Fq '<meta name="robots" content="noindex, nofollow"' "$private_route.html"
+          done
+          grep -Fq 'community-admin-page' community-admin.html
+          grep -Fq 'community-removal-page' community-remove.html
+          status="$(curl --silent --show-error --retry 3 \
+            --output error.html --write-out '%{http_code}' \
+            https://13calendar.pages.dev/__check_not_found__)"
+          test "$status" = '404'
+          grep -Fq 'not-found' error.html
+          grep -Fq '<meta name="robots" content="noindex, follow"' error.html
           curl --fail --silent --show-error --location --retry 3 \
             https://13calendar.pages.dev/robots.txt --output robots.txt
           curl --fail --silent --show-error --location --retry 3 \
@@ -49,8 +71,10 @@ jobs:
           grep -q '"@type": "WebSite"' main.html
           grep -q '13calendar.pages.dev/sitemap.xml' robots.txt
           grep -q '<urlset' sitemap.xml
-          for indexed_route in learn tools moon news community privacy; do
-            grep -q "<loc>https://13calendar.pages.dev/$indexed_route</loc>" sitemap.xml
+          test "$(grep -c '<loc>' sitemap.xml)" = '8'
+          grep -Fq '<loc>https://13calendar.pages.dev/</loc>' sitemap.xml
+          for indexed_route in learn tools moon news community privacy terms; do
+            grep -Fq "<loc>https://13calendar.pages.dev/$indexed_route/</loc>" sitemap.xml
           done
 
       - name: Conferir API comunitária pública

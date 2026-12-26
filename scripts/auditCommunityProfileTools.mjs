@@ -7,6 +7,7 @@ import {
 } from '../cloudflare/community-registration-worker/src/index.js';
 import { readFile } from 'node:fs/promises';
 import { communityFeedbackTranslations } from '../src/i18n/communityFeedbackTranslations.js';
+import { attachVerification } from '../src/utils/communityTurnstile.js';
 
 /* ===========================================================
    AUDITORIA DOS LINKS PRIVADOS E DA FOTO COMUNITÁRIA
@@ -105,4 +106,76 @@ assert.match(
   'A captura de foto concluída não pode voltar a exibir sua confirmação atrás do popup.',
 );
 
-console.log('Fluxo comunitário auditado: links, códigos, fotos públicas e segredos.');
+/* ===========================================================
+   LARGURA ÚTIL E CICLO DE VIDA DA VERIFICAÇÃO
+
+   Simulação local, sem chaves ou pedidos à API. Um retorno tardio
+   não pode revalidar outro tamanho de widget ou uma tela já fechada.
+=========================================================== */
+
+const originalObserver = globalThis.ResizeObserver;
+let resize;
+let observed;
+globalThis.ResizeObserver = class {
+  constructor(callback) { resize = callback; }
+  observe(container) { observed = container; }
+  disconnect() { observed = null; }
+};
+try {
+  for (const action of ['community_registration', 'community_deletion']) {
+    let width = 0;
+    let token;
+    const container = { getBoundingClientRect: () => ({ width }) };
+    const widgets = [];
+    const removed = [];
+    const resets = [];
+    const api = {
+      render: (el, config) => {
+        assert.equal(el, container);
+        assert.equal(config.action, action);
+        return widgets.push(config) - 1;
+      },
+      remove: (id) => removed.push(id),
+      reset: (id) => resets.push(id),
+    };
+    const verification = attachVerification(
+      container, api, { action }, (value) => { token = value; }, () => assert.fail(action),
+    );
+    assert.equal(observed, container);
+    assert.equal(widgets.length, 0);
+    width = 248;
+    resize();
+    assert.equal(widgets[0].size, 'compact');
+    widgets[0].callback('a');
+    width = 299;
+    resize();
+    assert.equal(token, 'a');
+    width = 300;
+    resize();
+    assert.equal(widgets[1].size, 'flexible');
+    widgets[0].callback('antigo');
+    assert.equal(token, '');
+    widgets[1].callback('b');
+    widgets[1]['expired-callback']();
+    assert.equal(token, '');
+    widgets[1].callback('c');
+    verification.reset();
+    assert.equal(token, '');
+    assert.deepEqual(resets, [1]);
+    width = 248;
+    resize();
+    assert.equal(widgets[2].size, 'compact');
+    verification.disconnect();
+    widgets[2].callback('tardio');
+    resize();
+    assert.equal(widgets.length, 3);
+    assert.equal(observed, null);
+    assert.equal(token, '');
+    assert.deepEqual(removed, [0, 1, 2]);
+  }
+} finally {
+  if (originalObserver) globalThis.ResizeObserver = originalObserver;
+  else delete globalThis.ResizeObserver;
+}
+
+console.log('Fluxo comunitário auditado: links, códigos, fotos públicas, segredos e verificação responsiva.');

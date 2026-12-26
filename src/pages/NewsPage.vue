@@ -21,7 +21,7 @@ import EducationResourcesSection from 'src/components/EducationResourcesSection.
 import AppPageHero from 'src/components/AppPageHero.vue';
 
 const { t } = useI18n({ useScope: 'global' });
-const canonicalUrl = 'https://13calendar.pages.dev/news';
+const canonicalUrl = 'https://13calendar.pages.dev/news/';
 
 useMeta(() => ({
   script: {
